@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiarii’s birthday countdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--leaf:#1f3d2b;--cream:#f6e9cf;--ink:#3f5b9a;--candle:#ffb23e;--pink:#e4578c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--leaf);color:var(--cream);font:500 1rem/1.5 'Bricolage Grotesque',system-ui,sans-serif;overflow-x:hidden}
+main{max-width:960px;margin:auto;padding:2rem 1.2rem;display:grid;gap:2.5rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:center;position:relative;z-index:1}
+figure{background:#fff;padding:.8rem .8rem 0;transform:rotate(-3deg);box-shadow:0 20px 40px #0007;animation:drop 1s cubic-bezier(.2,1.4,.4,1) both;max-width:380px;justify-self:center}
+figure img{width:100%;display:block}
+figcaption{color:var(--ink);text-align:center;padding:.7rem}
+h1{font-size:clamp(2.2rem,7vw,3.8rem);line-height:1;font-weight:800}
+.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1.5rem 0;text-align:center}
+.clock div{background:var(--cream);color:var(--leaf);padding:.8rem 0;border-radius:40px 40px 8px 8px}
+.clock b{display:block;font-size:clamp(1.5rem,6vw,2.4rem);font-weight:800;font-variant-numeric:tabular-nums}
+.tick{animation:tick .35s}
+label{display:inline-block;width:48%;margin-bottom:.8rem}
+input{width:100%;font:inherit;padding:.5rem;border:0;border-radius:6px}
+.bar{height:18px;background:#0005;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--candle),var(--pink));transition:width .8s}
+#plan{margin-top:.6rem}
+.bit{position:fixed;top:-20px;width:9px;height:15px;animation:fall linear forwards;pointer-events:none}
+button{margin-top:1rem;font:inherit;background:var(--candle);color:var(--leaf);border:0;border-radius:30px;padding:.6rem 1.2rem;cursor:pointer}
+:focus-visible{outline:3px solid var(--pink)}
+@keyframes drop{from{transform:translateY(-120vh) rotate(20deg)}}
+@keyframes tick{from{transform:translateY(-6px);opacity:.3}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.bit{display:none}}
+</style>
+</head>
+<body>
+<main>
+<figure><img src="photo.jpg" alt="Young Kiarii in a cap and cream sweatshirt, standing by a hedge"><figcaption>Somewhere, 2013</figcaption></figure>
+<section>
+<h1 id="title">Kiarii’s big day is coming</h1>
+<div class="clock">
+<div><b id="d">0</b>days</div><div><b id="h">0</b>hours</div><div><b id="m">0</b>mins</div><div><b id="s">0</b>secs</div>
+</div>
+<label>Birthday budget (KSh)<input id="goal" type="number" min="0" inputmode="numeric"></label>
+<label>Saved so far (KSh)<input id="saved" type="number" min="0" inputmode="numeric"></label>
+<div class="bar"><i id="fill"></i></div>
+<p id="plan"></p>
+<button id="party">Throw confetti</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// Birthday: 13 December, Nairobi time
+const day=y=>new Date(y+'-12-13T00:00:00+03:00');
+function next(){const n=new Date();let y=n.getFullYear();if(n>=new Date(+day(y)+864e5))y++;return day(y)}
+function tick(){
+  let t=next()-new Date();
+  const today=t<=0;
+  if(today){t=day(new Date().getFullYear()+1)-new Date();$('title').textContent='Happy birthday, Kiarii!'}
+  else $('title').textContent='Kiarii’s big day is coming';
+  const v={d:t/864e5,h:t/36e5%24,m:t/6e4%60,s:t/1e3%60};
+  for(const k in v){const e=$(k),x=String(Math.floor(v[k]));if(e.textContent!==x){e.textContent=x;e.classList.remove('tick');void e.offsetWidth;e.classList.add('tick')}}
+}
+function plan(){
+  const g=+$('goal').value||0,s=+$('saved').value||0;
+  try{localStorage.setItem('bday',JSON.stringify([g,s]))}catch(e){}
+  $('fill').style.width=(g?Math.min(100,s/g*100):0)+'%';
+  const now=new Date();let t=next();if(t<=now)t=day(now.getFullYear()+1);
+  const months=Math.max(1,Math.ceil((t-now)/(864e5*30.44)));
+  $('plan').textContent=!g?'Set a budget to see your monthly target.':s>=g?'Fully funded. Party time!':'Save KSh '+Math.ceil((g-s)/months).toLocaleString()+' a month to get there.';
+}
+function confetti(){
+  const c=['#ffb23e','#e4578c','#f6e9cf','#7f9be0'];
+  for(let i=0;i<90;i++){const b=document.createElement('span');b.className='bit';b.style.cssText=`left:${Math.random()*100}vw;background:${c[i%4]};animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()}s`;document.body.append(b);setTimeout(()=>b.remove(),6000)}
+}
+try{const [g,s]=JSON.parse(localStorage.getItem('bday'));$('goal').value=g||'';$('saved').value=s||''}catch(e){}
+$('goal').oninput=$('saved').oninput=plan;$('party').onclick=confetti;
+tick();plan();confetti();setInterval(tick,1000);
+</script>
+</body>
+</html>
